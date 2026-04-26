@@ -1,0 +1,1898 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ATLAS — Portfolio Intelligence</div></title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#080c10;--bg2:#0d1117;--bg3:#111820;--bg4:#162030;
+  --panel:#0f1923;--panel2:#131e2a;--panel3:#172230;
+  --border:#1e2f3f;--border2:#243545;--border-hi:#2e4a62;
+  --ink:#c8d8e8;--ink2:#8aa4bc;--ink3:#566878;
+  --accent:#00b4d8;--accent2:#0096b7;--accent3:#004a5e;
+  --gold:#c8a84b;--gold2:#a8883b;
+  --green:#2ecc71;--green2:#1a8a4a;--green3:#0d3d20;
+  --red:#e74c3c;--red2:#a02030;--red3:#3d0f0f;
+  --yellow:#f39c12;--yellow2:#8a5c08;--yellow3:#3d2800;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'IBM Plex Sans',sans-serif;
+  --serif:'Playfair Display',serif;
+  --shadow:0 0 0 1px var(--border),0 8px 32px rgba(0,0,0,.6);
+  --r:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;}
+body{min-height:100vh;background:
+  radial-gradient(ellipse at 20% 0%,rgba(0,80,120,.12) 0%,transparent 50%),
+  radial-gradient(ellipse at 80% 100%,rgba(0,40,80,.08) 0%,transparent 50%),
+  var(--bg);}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* ─── TYPOGRAPHY ─── */
+h1{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:#fff;letter-spacing:-.01em;}
+h2{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--ink2);}
+h3{font-size:.8rem;font-weight:600;color:var(--ink);letter-spacing:.04em;}
+.mono{font-family:var(--mono);}
+.label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);}
+.val{font-family:var(--mono);font-size:.9rem;font-weight:500;color:var(--ink);}
+.val-lg{font-family:var(--mono);font-size:1.4rem;font-weight:600;color:#fff;}
+.pos{color:var(--green);} .neg{color:var(--red);} .warn{color:var(--yellow);}
+.gold{color:var(--gold);}
+
+/* ─── LAYOUT ─── */
+.shell{display:grid;grid-template-rows:56px 1fr;min-height:100vh;}
+
+/* ─── TOPBAR ─── */
+.topbar{
+  display:flex;align-items:center;gap:0;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 24px;position:sticky;top:0;z-index:100;
+}
+.tb-brand{display:flex;align-items:center;gap:12px;padding-right:24px;border-right:1px solid var(--border);}
+.tb-logo{
+  width:32px;height:32px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent3),var(--accent2));
+  border-radius:4px;font-family:var(--mono);font-weight:600;font-size:.9rem;color:#fff;
+}
+.tb-name{font-family:var(--mono);font-size:.78rem;font-weight:600;color:#fff;letter-spacing:.08em;}
+.tb-sub{font-size:.6rem;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;}
+.tb-tabs{display:flex;height:56px;}
+.tb-tab{
+  display:flex;align-items:center;gap:6px;padding:0 18px;
+  font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink3);border-bottom:2px solid transparent;cursor:pointer;
+  transition:color .15s,border-color .15s;white-space:nowrap;
+}
+.tb-tab:hover{color:var(--ink);}
+.tb-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.tb-tab svg{width:13px;height:13px;flex-shrink:0;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.fx-chip{
+  display:flex;align-items:center;gap:8px;
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--r);
+  padding:5px 10px;font-family:var(--mono);font-size:.72rem;color:var(--ink2);
+}
+#fxVal{color:var(--accent);font-weight:600;}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);flex-shrink:0;}
+.status-dot.live{background:var(--green);box-shadow:0 0 6px var(--green);}
+#statusChip{font-size:.68rem;font-weight:600;letter-spacing:.06em;color:var(--ink3);text-transform:uppercase;}
+.cur-sel{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--r);
+  padding:5px 8px;color:var(--ink2);font-size:.72rem;font-family:var(--mono);cursor:pointer;
+  outline:none;
+}
+
+/* ─── MAIN CONTENT ─── */
+.main{display:grid;grid-template-columns:420px 1fr;height:calc(100vh - 56px);overflow:hidden;}
+
+/* ─── LEFT PANEL ─── */
+.left-panel{
+  background:var(--panel);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.lp-section{border-bottom:1px solid var(--border);padding:16px;}
+.lp-section:last-child{border-bottom:none;flex:1;overflow-y:auto;}
+.lp-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.lp-title{display:flex;align-items:center;gap:8px;}
+.section-badge{
+  font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:2px 7px;border-radius:3px;
+}
+.badge-mandate{background:rgba(0,180,216,.15);color:var(--accent);}
+.badge-construct{background:rgba(200,168,75,.15);color:var(--gold);}
+.badge-exec{background:rgba(46,204,113,.15);color:var(--green);}
+
+/* Mandate fields */
+.mandate-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.field-group{display:flex;flex-direction:column;gap:4px;}
+.field-group label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);}
+.field-group input,.field-group select{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:7px 10px;color:var(--ink);font-family:var(--sans);font-size:.8rem;outline:none;
+  transition:border-color .15s;
+}
+.field-group input:focus,.field-group select:focus{border-color:var(--accent);}
+.field-group.full{grid-column:1/-1;}
+
+/* Mode toggle */
+.mode-toggle{display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:3px;}
+.mode-btn{
+  flex:1;padding:5px 8px;border-radius:4px;font-size:.68rem;font-weight:600;
+  letter-spacing:.07em;text-transform:uppercase;text-align:center;cursor:pointer;
+  color:var(--ink3);transition:all .15s;
+}
+.mode-btn.active{background:var(--accent3);color:var(--accent);box-shadow:0 0 0 1px var(--accent2);}
+
+/* Search */
+.search-wrap{position:relative;}
+.search-input-wrap{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px 12px;
+  transition:border-color .15s;
+}
+.search-input-wrap:focus-within{border-color:var(--accent);}
+.search-icon{color:var(--ink3);flex-shrink:0;}
+.search-input-wrap input{
+  flex:1;background:none;border:none;outline:none;color:var(--ink);
+  font-family:var(--sans);font-size:.82rem;
+}
+.search-input-wrap input::placeholder{color:var(--ink3);}
+.search-dropdown{
+  position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:50;
+  background:var(--panel2);border:1px solid var(--border2);border-radius:var(--r);
+  overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.7);
+}
+.sr-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);
+  transition:background .1s;
+}
+.sr-item:last-child{border-bottom:none;}
+.sr-item:hover,.sr-item.active{background:var(--bg4);}
+.sr-name{font-size:.82rem;font-weight:500;color:var(--ink);}
+.sr-meta{font-size:.7rem;color:var(--ink3);font-family:var(--mono);}
+.sr-tag{font-size:.65rem;font-weight:600;padding:2px 6px;border-radius:3px;background:var(--accent3);color:var(--accent);text-transform:uppercase;}
+.sr-empty{padding:14px;font-size:.78rem;color:var(--ink3);text-align:center;}
+
+/* Holdings table */
+.holdings-table{width:100%;border-collapse:collapse;font-size:.76rem;}
+.holdings-table th{
+  font-size:.62rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ink3);padding:6px 8px;border-bottom:1px solid var(--border);
+  background:var(--bg2);text-align:left;white-space:nowrap;
+}
+.holdings-table td{
+  padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;
+  color:var(--ink2);
+}
+.holdings-table tr:hover td{background:var(--bg4);}
+.holdings-table td input,.holdings-table td select{
+  background:var(--bg3);border:1px solid var(--border);border-radius:4px;
+  padding:4px 7px;color:var(--ink);font-family:var(--sans);font-size:.76rem;
+  outline:none;width:100%;
+}
+.holdings-table td input:focus,.holdings-table td select:focus{border-color:var(--accent);}
+.h-name{font-weight:500;color:var(--ink);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.h-price{font-family:var(--mono);color:var(--ink);}
+.h-weight{font-family:var(--mono);font-weight:600;}
+.h-weight.indik{color:var(--ink3);font-style:italic;}
+.h-enrich{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  padding:1px 5px;border-radius:3px;
+}
+.h-enrich.live{background:rgba(46,204,113,.15);color:var(--green);}
+.h-enrich.loading{background:rgba(0,180,216,.12);color:var(--accent);}
+.h-enrich.error{background:rgba(231,76,60,.12);color:var(--red);}
+.remove-btn{
+  width:22px;height:22px;border-radius:3px;background:var(--red3);border:1px solid var(--red2);
+  color:var(--red);cursor:pointer;font-size:.9rem;display:grid;place-items:center;
+  transition:background .15s;
+}
+.remove-btn:hover{background:var(--red2);}
+/* Action buttons */
+.action-row{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);background:var(--bg2);}
+.btn{
+  display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r);
+  font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+  border:1px solid;transition:all .15s;white-space:nowrap;
+}
+.btn-ghost{background:transparent;border-color:var(--border2);color:var(--ink3);}
+.btn-ghost:hover{border-color:var(--ink3);color:var(--ink);}
+.btn-primary{background:var(--accent3);border-color:var(--accent2);color:var(--accent);}
+.btn-primary:hover{background:var(--accent2);color:#fff;}
+.btn-gold{background:rgba(200,168,75,.12);border-color:var(--gold2);color:var(--gold);}
+.btn-gold:hover{background:rgba(200,168,75,.2);}
+.btn-icon svg{width:12px;height:12px;}
+.btn:disabled{opacity:.4;pointer-events:none;}
+
+/* Savings section */
+.savings-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:10px;display:grid;grid-template-columns:1fr .7fr .7fr .6fr .9fr 22px;gap:6px;align-items:end;
+  margin-bottom:6px;
+}
+.savings-card .field-group label{font-size:.6rem;}
+
+/* ─── RIGHT PANEL ─── */
+.right-panel{
+  display:flex;flex-direction:column;overflow:hidden;background:var(--bg2);
+}
+
+/* Tab navigation */
+.rtabs{
+  display:flex;align-items:center;gap:0;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  padding:0 20px;flex-shrink:0;
+}
+.rtab{
+  display:flex;align-items:center;gap:5px;padding:12px 16px;
+  font-size:.68rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink3);border-bottom:2px solid transparent;cursor:pointer;transition:all .15s;
+}
+.rtab:hover{color:var(--ink2);}
+.rtab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.rtab svg{width:12px;height:12px;}
+
+/* Tab content */
+.rtab-content{flex:1;overflow-y:auto;padding:20px;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* KPI strip */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px;}
+.kpi{background:var(--panel);padding:14px 16px;}
+.kpi .label{margin-bottom:4px;}
+.kpi .val{font-size:1.1rem;}
+.kpi.accent{background:var(--bg4);}
+
+/* IC Rating block */
+.ic-block{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px;margin-bottom:16px;
+}
+.ic-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.ic-rating-badge{
+  font-family:var(--mono);font-size:.82rem;font-weight:600;
+  padding:4px 12px;border-radius:4px;letter-spacing:.06em;
+}
+.ic-buy{background:rgba(46,204,113,.15);color:var(--green);border:1px solid var(--green2);}
+.ic-hold{background:rgba(243,156,18,.12);color:var(--yellow);border:1px solid var(--yellow2);}
+.ic-trim{background:rgba(231,76,60,.12);color:var(--red);border:1px solid var(--red2);}
+.ic-nodata{background:var(--bg3);color:var(--ink3);border:1px solid var(--border);}
+.ic-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.ic-cell{display:flex;flex-direction:column;gap:4px;}
+.ic-cell .label{font-size:.6rem;}
+.conviction-bar{height:4px;background:var(--bg3);border-radius:2px;margin-top:4px;}
+.conviction-fill{height:100%;border-radius:2px;transition:width .4s;}
+
+/* Allocation blocks */
+.alloc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.alloc-block{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:14px;}
+.alloc-title{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);margin-bottom:10px;}
+.alloc-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.75rem;}
+.alloc-name{flex:0 0 90px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.alloc-bar-wrap{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.alloc-bar-fill{height:100%;border-radius:3px;transition:width .4s;}
+.bar-equity{background:linear-gradient(90deg,var(--accent),#0077a0);}
+.bar-bond{background:linear-gradient(90deg,var(--gold),#806020);}
+.bar-cash{background:var(--ink3);}
+.bar-alt{background:linear-gradient(90deg,#8b5cf6,#5b21b6);}
+.bar-cur{background:linear-gradient(90deg,#06b6d4,#0e7490);}
+.alloc-pct{font-family:var(--mono);font-size:.72rem;color:var(--ink2);flex:0 0 38px;text-align:right;}
+
+/* Flags */
+.flags-section{margin-bottom:16px;}
+.flag-list{display:flex;flex-direction:column;gap:6px;}
+.flag-item{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:9px 12px;border-radius:var(--r);font-size:.78rem;line-height:1.4;
+}
+.flag-str{background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.2);color:#6ee7a0;}
+.flag-risk{background:rgba(243,156,18,.07);border:1px solid rgba(243,156,18,.2);color:#fcd068;}
+.flag-action{background:rgba(0,180,216,.07);border:1px solid rgba(0,180,216,.2);color:#67d5f0;}
+.flag-timing{background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.2);color:#c4b5fd;}
+.flag-icon{flex-shrink:0;margin-top:1px;font-size:.8rem;}
+
+/* Look-through */
+.overlap-table{width:100%;border-collapse:collapse;font-size:.76rem;margin-top:8px;}
+.overlap-table th{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;}
+.overlap-table td{padding:7px 8px;border-bottom:1px solid var(--border);color:var(--ink2);font-family:var(--mono);}
+.overlap-table td:first-child{color:var(--ink);font-family:var(--sans);}
+.exp-bar{height:4px;background:var(--bg3);border-radius:2px;margin-top:3px;}
+.exp-fill{height:100%;border-radius:2px;background:var(--red);}
+
+/* Scenario analysis */
+.scenario-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;}
+.scenario-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--r);
+  padding:12px;
+}
+.scenario-name{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2);margin-bottom:8px;}
+.scenario-impact{font-family:var(--mono);font-size:1.1rem;font-weight:600;margin-bottom:4px;}
+.scenario-desc{font-size:.68rem;color:var(--ink3);line-height:1.35;}
+
+/* Benchmark table */
+.bm-table{width:100%;border-collapse:collapse;font-size:.76rem;}
+.bm-table th{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;}
+.bm-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--ink2);}
+.bm-table tr:hover td{background:var(--bg4);}
+.bm-table .hi{color:#fff;font-weight:600;}
+.bm-table .mono{font-family:var(--mono);}
+
+/* Rebalancing */
+.reb-row{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);
+  margin-bottom:6px;font-size:.78rem;
+}
+.reb-name{flex:0 0 160px;font-weight:500;color:var(--ink);}
+.reb-bars{flex:1;display:flex;flex-direction:column;gap:4px;}
+.reb-label-row{display:flex;justify-content:space-between;font-size:.66rem;color:var(--ink3);margin-bottom:2px;}
+.reb-track{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;position:relative;}
+.reb-actual{height:100%;background:var(--accent);border-radius:3px;transition:width .4s;}
+.reb-target{position:absolute;top:0;height:100%;border-right:2px solid var(--gold);}
+.reb-drift{font-family:var(--mono);font-size:.72rem;flex:0 0 60px;text-align:right;}
+.reb-action{font-size:.7rem;font-weight:600;flex:0 0 120px;text-align:right;}
+
+/* Savings projection */
+.proj-table{width:100%;border-collapse:collapse;font-size:.76rem;}
+.proj-table th{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;}
+.proj-table td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--ink2);font-family:var(--mono);}
+
+/* Analysis memo */
+.memo-pre{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px;font-size:.78rem;line-height:1.6;color:var(--ink);white-space:pre-wrap;
+  max-height:600px;overflow-y:auto;font-family:var(--sans);
+}
+
+/* API admin */
+.api-row{
+  display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;margin-bottom:8px;
+}
+.key-badge{
+  display:flex;align-items:center;padding:8px 10px;border-radius:var(--r);
+  font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  white-space:nowrap;
+}
+.kb-missing{background:var(--bg3);color:var(--ink3);border:1px solid var(--border);}
+.kb-ready{background:var(--yellow3);color:var(--yellow);border:1px solid var(--yellow2);}
+.kb-ok{background:var(--green3);color:var(--green);border:1px solid var(--green2);}
+.kb-fail{background:var(--red3);color:var(--red);border:1px solid var(--red2);}
+
+/* New-only block */
+.new-only{display:none;}
+.new-only.visible{display:grid;}
+
+/* Responsive */
+@media(max-width:900px){
+  .main{grid-template-columns:1fr;}
+  .left-panel{max-height:50vh;}
+  .kpi-strip{grid-template-columns:repeat(2,1fr);}
+  .alloc-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ─── TOPBAR ─── -->
+<header class="topbar">
+  <div class="tb-brand">
+    <div class="tb-logo">A</div>
+    <div>
+      <div class="tb-name">ATLAS</div>
+      <div class="tb-sub">Portfolio Intelligence</div>
+    </div>
+  </div>
+
+  <nav class="tb-tabs" id="mainTabs">
+    <div class="tb-tab active" data-tab="panel-overview">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      Übersicht
+    </div>
+    <div class="tb-tab" data-tab="panel-lookthrough">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r="7"/></svg>
+      Look-through
+    </div>
+    <div class="tb-tab" data-tab="panel-risk">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2L14 13H2L8 2Z"/></svg>
+      Risiko & Szenarien
+    </div>
+    <div class="tb-tab" data-tab="panel-benchmark">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="1,12 5,7 9,10 15,4"/></svg>
+      Benchmark
+    </div>
+    <div class="tb-tab" data-tab="panel-rebalance">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8H14M8 2L14 8L8 14"/></svg>
+      Rebalancing
+    </div>
+    <div class="tb-tab" data-tab="panel-savings">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="1,13 5,8 8,11 11,6 15,3"/></svg>
+      Projektion
+    </div>
+    <div class="tb-tab" data-tab="panel-memo">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="1"/><line x1="5" y1="6" x2="11" y2="6"/><line x1="5" y1="9" x2="9" y2="9"/></svg>
+      IC Memo
+    </div>
+    <div class="tb-tab" data-tab="panel-admin">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2"/></svg>
+      Admin
+    </div>
+  </nav>
+
+  <div class="tb-right">
+    <div class="fx-chip">
+      <span>EUR/USD</span>
+      <span id="fxVal">—</span>
+    </div>
+    <div class="fx-chip">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusChip">Idle</span>
+    </div>
+    <select class="cur-sel" id="baseCurrency">
+      <option value="EUR">EUR</option>
+      <option value="USD">USD</option>
+    </select>
+  </div>
+</header>
+
+<!-- ─── MAIN ─── -->
+<div class="main">
+
+  <!-- ─── LEFT: MANDATE + HOLDINGS ─── -->
+  <div class="left-panel">
+
+    <!-- Mandate Construction -->
+    <div class="lp-section">
+      <div class="lp-header">
+        <div class="lp-title">
+          <span class="section-badge badge-mandate">Mandat</span>
+          <h3>Mandat & Rahmenbedingungen</h3>
+        </div>
+        <div class="mode-toggle">
+          <div class="mode-btn active" data-mode="existing" id="modeExisting">Bestand</div>
+          <div class="mode-btn" data-mode="new" id="modeNew">Neuaufbau</div>
+        </div>
+      </div>
+
+      <div class="mandate-grid">
+        <div class="field-group full">
+          <label>Portfolio / Mandatsbezeichnung</label>
+          <input id="portfolioName" value="Institutionelles Portfolio" placeholder="z.B. Global Growth Mandat"/>
+        </div>
+        <div class="field-group">
+          <label>Anlageziel</label>
+          <input id="objective" placeholder="Kapitalwachstum / Ertrag…"/>
+        </div>
+        <div class="field-group">
+          <label>Anlagehorizont</label>
+          <input id="horizon" placeholder="z.B. 10 Jahre"/>
+        </div>
+        <div class="field-group">
+          <label>Risikoprofil</label>
+          <select id="riskProfile">
+            <option value="">Nicht angegeben</option>
+            <option>Defensiv</option>
+            <option>Ausgewogen</option>
+            <option>Wachstum</option>
+            <option>Offensiv</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Zielrendite p.a.</label>
+          <input id="targetReturn" placeholder="z.B. 7%"/>
+        </div>
+        <div class="field-group">
+          <label>Liquiditätsreserve</label>
+          <input id="liquidityReserve" placeholder="z.B. 6 Monate"/>
+        </div>
+        <div class="field-group">
+          <label>Max. Drawdown-Toleranz</label>
+          <input id="maxDrawdown" placeholder="z.B. −25%"/>
+        </div>
+
+        <!-- Neuaufbau only -->
+        <div class="field-group new-only" id="fStartCapital">
+          <label>Verfügbares Kapital</label>
+          <input id="startCapital" placeholder="z.B. 500.000 EUR"/>
+        </div>
+        <div class="field-group new-only" id="fNewCapital">
+          <label>Freie Liquidität / Deployment</label>
+          <input id="newCapital" placeholder="z.B. 100.000 EUR"/>
+        </div>
+        <div class="field-group new-only" id="fEntry">
+          <label>Einstiegspräferenz</label>
+          <select id="entryPreference">
+            <option value="">Offen</option>
+            <option>Sofort investieren</option>
+            <option>Gestaffelter Einstieg (3M)</option>
+            <option>Sparplan / DCA</option>
+            <option>Opportunistisch</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Construction Layer -->
+    <div class="lp-section">
+      <div class="lp-header">
+        <div class="lp-title">
+          <span class="section-badge badge-construct">Portfolio</span>
+          <h3>Positionen</h3>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon" id="addPositionBtn">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="6" y1="1" x2="6" y2="11"/><line x1="1" y1="6" x2="11" y2="6"/></svg>
+          Add
+        </button>
+      </div>
+
+      <!-- Search bar -->
+      <div class="search-wrap" style="margin-bottom:10px;">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><line x1="11" y1="11" x2="15" y2="15"/></svg>
+          <input id="instrumentSearch" placeholder="ISIN, Ticker oder Name suchen…" autocomplete="off"/>
+        </div>
+        <div id="searchDropdown" class="search-dropdown" hidden></div>
+      </div>
+
+      <div style="overflow:auto;max-height:280px;">
+        <table class="holdings-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Ticker</th>
+              <th>Asset</th>
+              <th>Whg.</th>
+              <th>Stück</th>
+              <th>Betrag</th>
+              <th style="color:var(--accent)">Live-Kurs</th>
+              <th>Gewicht</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="positionsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Savings plans -->
+    <div class="lp-section" style="flex-shrink:0;">
+      <div class="lp-header">
+        <div class="lp-title">
+          <span class="section-badge badge-exec">Sparplan</span>
+          <h3>DCA / Sparpläne</h3>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon" id="addSavingsBtn">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="6" y1="1" x2="6" y2="11"/><line x1="1" y1="6" x2="11" y2="6"/></svg>
+          Add
+        </button>
+      </div>
+      <div id="savingsBody"></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-row">
+      <button type="button" class="btn btn-ghost" id="saveBtn">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z"/><rect x="5" y="9" width="6" height="5"/></svg>
+        Speichern
+      </button>
+      <button type="button" class="btn btn-primary" id="refreshBtn">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 8A6 6 0 112 8"/><polyline points="14,5 14,8 11,8"/></svg>
+        Live-Daten laden
+      </button>
+      <button type="button" class="btn btn-gold" id="analyzeBtn">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><line x1="8" y1="5" x2="8" y2="9"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></svg>
+        IC-Analyse starten
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── RIGHT: ANALYSIS PANELS ─── -->
+  <div class="right-panel">
+    <div class="rtab-content">
+
+      <!-- ── OVERVIEW ── -->
+      <div class="tab-pane active" id="panel-overview">
+        <div class="kpi-strip" id="kpiStrip">
+          <div class="kpi"><div class="label">Portfoliowert</div><div class="val-lg" id="kpiValue">—</div></div>
+          <div class="kpi"><div class="label">Volatilität p.a.</div><div class="val-lg" id="kpiVol">—</div></div>
+          <div class="kpi"><div class="label">Sharpe Ratio</div><div class="val-lg" id="kpiSharpe">—</div></div>
+          <div class="kpi accent"><div class="label">Max. Drawdown</div><div class="val-lg" id="kpiDD">—</div></div>
+        </div>
+
+        <!-- IC Rating -->
+        <div class="ic-block">
+          <div class="ic-header">
+            <h3 style="font-size:.78rem;letter-spacing:.04em;">IC-RATING — INVESTMENT COMMITTEE</h3>
+            <div class="ic-rating-badge ic-nodata" id="icRatingBadge">PENDING</div>
+          </div>
+          <div class="ic-grid">
+            <div class="ic-cell">
+              <div class="label">Rating</div>
+              <div class="val" id="icRating" style="color:#fff;font-size:.88rem;font-weight:600;">—</div>
+            </div>
+            <div class="ic-cell">
+              <div class="label">Conviction</div>
+              <div class="val" id="icConviction">—</div>
+              <div class="conviction-bar"><div class="conviction-fill" id="icConvictionBar" style="width:0%;background:var(--accent)"></div></div>
+            </div>
+            <div class="ic-cell">
+              <div class="label">Data Confidence</div>
+              <div class="val" id="icDataConf">—</div>
+              <div class="conviction-bar"><div class="conviction-fill" id="icDataConfBar" style="width:0%;background:var(--gold)"></div></div>
+            </div>
+            <div class="ic-cell">
+              <div class="label">Execution Ready</div>
+              <div class="val" id="icExecReady">—</div>
+            </div>
+          </div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:.78rem;color:var(--ink2);line-height:1.5;" id="icSummary">Live-Daten laden oder IC-Analyse starten.</div>
+        </div>
+
+        <!-- Allocations -->
+        <div class="alloc-grid">
+          <div class="alloc-block">
+            <div class="alloc-title">Strategische Asset-Allokation</div>
+            <div id="assetAlloc"></div>
+          </div>
+          <div class="alloc-block">
+            <div class="alloc-title">Währungsrisiko (Look-through)</div>
+            <div id="currencyAlloc"></div>
+          </div>
+        </div>
+
+        <!-- Flags row -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <div class="label" style="margin-bottom:8px;">Stärken</div>
+            <div class="flag-list" id="strengthFlags"></div>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:8px;">Risikofaktoren</div>
+            <div class="flag-list" id="riskFlags"></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+          <div>
+            <div class="label" style="margin-bottom:8px;">Maßnahmen</div>
+            <div class="flag-list" id="actionFlags"></div>
+          </div>
+          <div>
+            <div class="label" style="margin-bottom:8px;">Timing-Signale</div>
+            <div class="flag-list" id="timingFlags"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LOOK-THROUGH ── -->
+      <div class="tab-pane" id="panel-lookthrough">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div class="alloc-block">
+            <div class="alloc-title">Sektor-Exposure (Look-through)</div>
+            <div id="sectorAlloc"></div>
+          </div>
+          <div class="alloc-block">
+            <div class="alloc-title">Länder-Exposure (Look-through)</div>
+            <div id="countryAlloc"></div>
+          </div>
+        </div>
+        <div class="alloc-block" style="margin-bottom:12px;">
+          <div class="alloc-title">Holdings-Overlap & Konzentration</div>
+          <table class="overlap-table" id="overlapTable">
+            <thead><tr><th>Holding</th><th>Ticker</th><th>Total Exposure</th><th>Exposure Bar</th><th>Found in</th></tr></thead>
+            <tbody id="overlapBody"><tr><td colspan="5" style="color:var(--ink3);padding:14px 8px;">Run Live Data Load to compute overlap.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="alloc-block">
+          <div class="alloc-title">Top-Holdings aggregiert (Gesamtportfolio)</div>
+          <table class="overlap-table">
+            <thead><tr><th>Security</th><th>ISIN</th><th>Sector</th><th>Country</th><th>Portfolio Weight</th></tr></thead>
+            <tbody id="topHoldingsBody"><tr><td colspan="5" style="color:var(--ink3);padding:14px 8px;">Keine Holdings-Daten geladen.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── RISK & STRESS ── -->
+      <div class="tab-pane" id="panel-risk">
+        <div class="kpi-strip" style="grid-template-columns:repeat(6,1fr);margin-bottom:16px;" id="riskKpis">
+          <div class="kpi"><div class="label">Volatility</div><div class="val" id="rVol">—</div></div>
+          <div class="kpi"><div class="label">Sharpe</div><div class="val" id="rSharpe">—</div></div>
+          <div class="kpi"><div class="label">Sortino</div><div class="val" id="rSortino">—</div></div>
+          <div class="kpi"><div class="label">VaR 95%</div><div class="val" id="rVar">—</div></div>
+          <div class="kpi"><div class="label">CVaR 95%</div><div class="val" id="rCvar">—</div></div>
+          <div class="kpi accent"><div class="label">Max DD</div><div class="val" id="rMdd">—</div></div>
+        </div>
+
+        <div class="label" style="margin-bottom:10px;">Szenarioanalyse / Stress-Testing</div>
+        <div class="scenario-grid" id="scenarioGrid">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+      <!-- ── BENCHMARK ── -->
+      <div class="tab-pane" id="panel-benchmark">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <h3>Benchmark-Vergleich</h3>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="label">vs.</span>
+            <select class="cur-sel" id="benchmarkSelect">
+              <option value="MSCI World">MSCI World</option>
+              <option value="MSCI ACWI">MSCI ACWI</option>
+              <option value="60/40">60/40 Global</option>
+              <option value="S&P 500">S&P 500</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+        </div>
+        <table class="bm-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Portfolio</th>
+              <th>Benchmark</th>
+              <th>Aktiv</th>
+              <th>Bewertung</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkBody">
+            <tr><td colspan="5" style="color:var(--ink3);padding:16px 10px;">Analyse starten für Benchmark-Vergleich.</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:16px;padding:12px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);font-size:.76rem;color:var(--ink2);line-height:1.5;" id="benchmarkNote">
+          Hinweis: Benchmark-Renditen basieren auf Index-Proxies. Live-Daten-APIs für präzisen historischen Vergleich aktivieren.
+        </div>
+      </div>
+
+      <!-- ── REBALANCING ── -->
+      <div class="tab-pane" id="panel-rebalance">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <h3>Rebalancing Engine — Soll/Ist</h3>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-ghost" id="setTargetBtn">Ziele setzen</button>
+            <button type="button" class="btn btn-primary" id="calcRebBtn">Trades berechnen</button>
+          </div>
+        </div>
+        <div id="rebRows" style="margin-bottom:16px;">
+          <div style="color:var(--ink3);font-size:.78rem;padding:16px 0;">Live-Daten laden, um die Rebalancing-Engine zu aktivieren.</div>
+        </div>
+        <div class="alloc-block" id="tradeBlock" style="display:none;">
+          <div class="alloc-title">Empfohlene Trades</div>
+          <table class="bm-table" id="tradeTable">
+            <thead><tr><th>Instrument</th><th>Direction</th><th>Amount</th><th>Rationale</th></tr></thead>
+            <tbody id="tradeBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── SAVINGS PROJECTION ── -->
+      <div class="tab-pane" id="panel-savings">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:16px;">
+          <div class="field-group">
+            <label>Monatlicher Sparplan (EUR)</label>
+            <input id="projMonthly" value="625" type="number" min="0" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;color:var(--ink);font-family:var(--mono);"/>
+          </div>
+          <div class="field-group">
+            <label>Startkapital (EUR)</label>
+            <input id="projInitial" value="50000" type="number" min="0" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;color:var(--ink);font-family:var(--mono);"/>
+          </div>
+          <div class="field-group">
+            <label>Erwartete Rendite p.a.</label>
+            <input id="projReturn" value="7" type="number" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;color:var(--ink);font-family:var(--mono);"/>
+          </div>
+          <div class="field-group">
+            <label>Scenario</label>
+            <select id="projScenario" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;color:var(--ink);">
+              <option value="base">Basisszenario</option>
+              <option value="bull">Optimistisch (+3%)</option>
+              <option value="bear">Pessimistisch (−3%)</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="calcProjBtn" style="margin-bottom:16px;">Projektion starten</button>
+        <table class="proj-table">
+          <thead>
+            <tr>
+              <th>Year</th><th>Portfoliowert</th><th>Cumulative Invested</th>
+              <th>Kapitalgewinn</th><th>Gewinn %</th><th>Jahresrendite</th>
+            </tr>
+          </thead>
+          <tbody id="projBody">
+            <tr><td colspan="6" style="color:var(--ink3);padding:16px 10px;">Click Projektion starten.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ── IC MEMO ── -->
+      <div class="tab-pane" id="panel-memo">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <h3>Investment-Committee-Memorandum</h3>
+          <div id="memoMeta" style="font-family:var(--mono);font-size:.68rem;color:var(--ink3);"></div>
+        </div>
+        <div class="memo-pre" id="analysisOutput">Live-Daten laden und IC-Analyse starten, um das Memorandum zu erstellen.</div>
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:8px;">Plausibility Check / Correction Proposals</summary>
+          <div class="memo-pre" id="plausibilityOutput" style="min-height:120px;margin-top:8px;">Noch nicht ausgeführt.</div>
+          <div id="correctionPanel" hidden style="margin-top:8px;"></div>
+        </details>
+      </div>
+
+      <!-- ── ADMIN ── -->
+      <div class="tab-pane" id="panel-admin">
+        <h3 style="margin-bottom:16px;">Datenquellen & API-Konfiguration</h3>
+        <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px;">
+          <div class="label" style="margin-bottom:12px;">API-Schlüssel (nur diese Session — nicht gespeichert)</div>
+          <div class="api-row">
+            <div class="field-group">
+              <label>OpenAI API-Schlüssel (IC-Analyse / Memos)</label>
+              <input id="openaiKey" type="password" placeholder="sk-proj-…" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;color:var(--ink);font-family:var(--mono);font-size:.78rem;width:100%;outline:none;"/>
+            </div>
+            <div class="key-badge kb-missing" id="openaiStatus">Missing</div>
+            <button type="button" class="btn btn-ghost" data-provider="openai">Test</button>
+          </div>
+          <div class="api-row">
+            <div class="field-group">
+              <label>Finnhub API-Schlüssel (Kurse, Profile, Kennzahlen)</label>
+              <input id="finnhubKey" type="password" placeholder="finnhub_key…" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;color:var(--ink);font-family:var(--mono);font-size:.78rem;width:100%;outline:none;"/>
+            </div>
+            <div class="key-badge kb-missing" id="finnhubStatus">Missing</div>
+            <button type="button" class="btn btn-ghost" data-provider="finnhub">Test</button>
+          </div>
+          <div class="api-row">
+            <div class="field-group">
+              <label>EODHD API-Schlüssel (Fundamentaldaten, Holdings, Historie)</label>
+              <input id="eodhdKey" type="password" placeholder="eodhd_key…" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;color:var(--ink);font-family:var(--mono);font-size:.78rem;width:100%;outline:none;"/>
+            </div>
+            <div class="key-badge kb-missing" id="eodhdStatus">Missing</div>
+            <button type="button" class="btn btn-ghost" data-provider="eodhd">Test</button>
+          </div>
+          <div id="apiTestResult" style="margin-top:10px;font-size:.76rem;color:var(--ink2);padding:8px 10px;background:var(--bg3);border-radius:var(--r);display:none;"></div>
+          <button type="button" class="btn btn-ghost" id="clearKeysBtn" style="margin-top:10px;">Alle Schlüssel löschen</button>
+        </div>
+        <div id="dataQualityPanel" style="background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:14px;font-size:.76rem;color:var(--ink2);line-height:1.5;">Datenstatus wird nach dem Live-Datenabruf angezeigt.</div>
+      </div>
+
+    </div><!-- /.rtab-content -->
+  </div><!-- /.right-panel -->
+</div><!-- /.main -->
+</div><!-- /.shell -->
+
+<script type="module">
+// ══════════════════════════════════════════════════════════════════════════════
+// ATLAS Portfolio Intelligence</div> — Frontend Logic
+// ══════════════════════════════════════════════════════════════════════════════
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[c]);
+
+// ─── Dom refs ─────────────────────────────────────────────────────────────────
+const baseCurrencyEl     = $('baseCurrency');
+const portfolioNameEl    = $('portfolioName');
+const objectiveEl        = $('objective');
+const horizonEl          = $('horizon');
+const riskProfileEl      = $('riskProfile');
+const targetReturnEl     = $('targetReturn');
+const liquidityReserveEl = $('liquidityReserve');
+const maxDrawdownEl      = $('maxDrawdown');
+const startCapitalEl     = $('startCapital');
+const newCapitalEl       = $('newCapital');
+const entryPreferenceEl  = $('entryPreference');
+const openaiKeyEl        = $('openaiKey');
+const finnhubKeyEl       = $('finnhubKey');
+const eodhdKeyEl         = $('eodhdKey');
+const positionsBody      = $('positionsBody');
+const savingsBody        = $('savingsBody');
+const instrumentSearchEl = $('instrumentSearch');
+const searchDropdown     = $('searchDropdown');
+// noValWarn removed — weight column shows "—" when no values present
+const statusDot          = $('statusDot');
+const statusChip         = $('statusChip');
+
+// ─── State ────────────────────────────────────────────────────────────────────
+let suggestions = [], searchTimer, portfolioTimer, activeSuggIdx = -1, isApplying = false;
+let analysisMode = 'existing';
+let lastPortfolioResult = null;
+let targetAllocation = {};
+
+const API_KEYS_STORE  = 'atlasApiKeys2';
+const PORTFOLIO_STORE = 'atlasPortfolio3';
+const apiBase         = window.location.protocol === 'file:' ? 'http://localhost:5173' : '';
+
+const CLIENT_FALLBACK = [
+  // US Large Cap
+  { source:'Offline', symbol:'AAPL.US',  displaySymbol:'AAPL',  isin:'US0378331005', description:'Apple Inc.',                             type:'Common Stock', exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'MSFT.US',  displaySymbol:'MSFT',  isin:'US5949181045', description:'Microsoft Corporation',                  type:'Common Stock', exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'GOOGL.US', displaySymbol:'GOOGL', isin:'US02079K3059', description:'Alphabet Inc. (Google)',                 type:'Common Stock', exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'AMZN.US',  displaySymbol:'AMZN',  isin:'US0231351067', description:'Amazon.com Inc.',                        type:'Common Stock', exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'NVDA.US',  displaySymbol:'NVDA',  isin:'US67066G1040', description:'NVIDIA Corporation',                     type:'Common Stock', exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'META.US',  displaySymbol:'META',  isin:'US30303M1027', description:'Meta Platforms Inc.',                    type:'Common Stock', exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'TSLA.US',  displaySymbol:'TSLA',  isin:'US88160R1014', description:'Tesla Inc.',                             type:'Common Stock', exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'BRK-B.US', displaySymbol:'BRK-B', isin:'US0846707026', description:'Berkshire Hathaway Inc. B',              type:'Common Stock', exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'JPM.US',   displaySymbol:'JPM',   isin:'US46625H1005', description:'JPMorgan Chase & Co.',                   type:'Common Stock', exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'V.US',     displaySymbol:'V',     isin:'US92826C8394', description:'Visa Inc.',                              type:'Common Stock', exchange:'US',  currency:'USD' },
+  // iShares UCITS ETFs
+  { source:'Offline', symbol:'IWDA.LSE', displaySymbol:'IWDA',  isin:'IE00B4L5Y983', description:'iShares Core MSCI World UCITS ETF',      type:'ETF',  exchange:'LSE', currency:'USD' },
+  { source:'Offline', symbol:'EIMI.LSE', displaySymbol:'EIMI',  isin:'IE00BKM4GZ66', description:'iShares Core MSCI EM IMI UCITS ETF',     type:'ETF',  exchange:'LSE', currency:'USD' },
+  { source:'Offline', symbol:'CSPX.LSE', displaySymbol:'CSPX',  isin:'IE00B5BMR087', description:'iShares Core S&P 500 UCITS ETF',         type:'ETF',  exchange:'LSE', currency:'USD' },
+  { source:'Offline', symbol:'VWCE.XETRA',displaySymbol:'VWCE', isin:'IE00BK5BQT80', description:'Vanguard FTSE All-World UCITS ETF Acc',  type:'ETF',  exchange:'XETRA',currency:'EUR'},
+  { source:'Offline', symbol:'SXR8.XETRA',displaySymbol:'SXR8', isin:'IE00B5BMR087', description:'iShares Core S&P 500 UCITS ETF (DE)',    type:'ETF',  exchange:'XETRA',currency:'EUR'},
+  { source:'Offline', symbol:'EXXT.XETRA',displaySymbol:'EXXT', isin:'DE000A0F5UF5', description:'iShares NASDAQ-100 UCITS ETF (DE)',      type:'ETF',  exchange:'XETRA',currency:'EUR'},
+  { source:'Offline', symbol:'IQQQ.XETRA',displaySymbol:'IQQQ', isin:'IE00B53SZB19', description:'iShares NASDAQ-100 UCITS ETF',           type:'ETF',  exchange:'XETRA',currency:'USD'},
+  { source:'Offline', symbol:'XMWO.XETRA',displaySymbol:'XMWO', isin:'LU0392494562', description:'Xtrackers MSCI World Swap UCITS ETF',    type:'ETF',  exchange:'XETRA',currency:'USD'},
+  { source:'Offline', symbol:'DBXD.XETRA',displaySymbol:'DBXD', isin:'LU0274211480', description:'Xtrackers DAX UCITS ETF',                type:'ETF',  exchange:'XETRA',currency:'EUR'},
+  { source:'Offline', symbol:'EXS1.XETRA',displaySymbol:'EXS1', isin:'DE0005933931', description:'iShares Core DAX UCITS ETF (DE)',        type:'ETF',  exchange:'XETRA',currency:'EUR'},
+  { source:'Offline', symbol:'EUNL.XETRA',displaySymbol:'EUNL', isin:'IE00B4L5Y983', description:'iShares Core MSCI World UCITS ETF EUR',  type:'ETF',  exchange:'XETRA',currency:'EUR'},
+  { source:'Offline', symbol:'AGGH.LSE',  displaySymbol:'AGGH',  isin:'IE00BDBRDM35', description:'iShares Core Global Aggregate Bond ETF', type:'ETF',  exchange:'LSE', currency:'USD' },
+  { source:'Offline', symbol:'IGLT.LSE',  displaySymbol:'IGLT',  isin:'IE00B1FZSB30', description:'iShares Core UK Gilts UCITS ETF',        type:'ETF',  exchange:'LSE', currency:'GBP' },
+  { source:'Offline', symbol:'IBND.XETRA',displaySymbol:'IBND',  isin:'IE00B9M6RS56', description:'iShares Global Corp Bond UCITS ETF',     type:'ETF',  exchange:'XETRA',currency:'USD'},
+  // Vanguard
+  { source:'Offline', symbol:'VOO.US',   displaySymbol:'VOO',   isin:'US9229083632', description:'Vanguard S&P 500 ETF',                   type:'ETF',  exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'VTI.US',   displaySymbol:'VTI',   isin:'US9229087690', description:'Vanguard Total Stock Market ETF',         type:'ETF',  exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'VEA.US',   displaySymbol:'VEA',   isin:'US9220427424', description:'Vanguard FTSE Developed Markets ETF',     type:'ETF',  exchange:'US',  currency:'USD' },
+  { source:'Offline', symbol:'VWO.US',   displaySymbol:'VWO',   isin:'US9220428588', description:'Vanguard FTSE Emerging Markets ETF',      type:'ETF',  exchange:'US',  currency:'USD' },
+  // Gold & Commodities
+  { source:'Offline', symbol:'SGLN.LSE', displaySymbol:'SGLN',  isin:'IE00B579F325', description:'iShares Physical Gold ETC',               type:'ETC',  exchange:'LSE', currency:'USD' },
+  { source:'Offline', symbol:'4GLD.XETRA',displaySymbol:'4GLD', isin:'DE000A0S9GB0', description:'Xetra-Gold ETC',                          type:'ETC',  exchange:'XETRA',currency:'EUR'},
+  // European Blue Chips
+  { source:'Offline', symbol:'SAP.XETRA',displaySymbol:'SAP',   isin:'DE0007164600', description:'SAP SE',                                  type:'Common Stock', exchange:'XETRA',currency:'EUR'},
+  { source:'Offline', symbol:'ASML.AS',  displaySymbol:'ASML',  isin:'NL0010273215', description:'ASML Holding N.V.',                       type:'Common Stock', exchange:'AS',  currency:'EUR' },
+  { source:'Offline', symbol:'NOVO-B.CO',displaySymbol:'NOVO-B',isin:'DK0060534915', description:'Novo Nordisk A/S B',                     type:'Common Stock', exchange:'CO',  currency:'DKK' },
+  { source:'Offline', symbol:'NESN.SW',  displaySymbol:'NESN',  isin:'CH0038863350', description:'Nestlé S.A.',                             type:'Common Stock', exchange:'SW',  currency:'CHF' },
+  { source:'Offline', symbol:'ROG.SW',   displaySymbol:'ROG',   isin:'CH0012221716', description:'Roche Holding AG',                        type:'Common Stock', exchange:'SW',  currency:'CHF' },
+  { source:'Offline', symbol:'MC.PA',    displaySymbol:'MC',    isin:'FR0000131104', description:'LVMH Moët Hennessy',                     type:'Common Stock', exchange:'PA',  currency:'EUR' },
+];
+
+const SCENARIOS = [
+  { id:'equity_crash',    name:'Aktien-Crash −30%',   desc:'Breiter Aktienmarkteinbruch −30%',              factor:-.30, asset:'equity' },
+  { id:'rates_shock',     name:'Zinsen +150bps',        desc:'Parallelverschiebung Zinskurve; Duration-Effekt',       factor:-.08, asset:'bond'   },
+  { id:'usd_weak',        name:'USD −10%',             desc:'EUR/USD-Aufwertung, USD-Anlagen unter Druck',    factor:-.05, asset:'fx'     },
+  { id:'recession',       name:'Rezession',            desc:'Gewinnrückgang, Spreads weiten sich',        factor:-.22, asset:'equity' },
+  { id:'china_shock',     name:'China-Schock',          desc:'EM-Ausverkauf + Lieferkettenunterbrechung',       factor:-.18, asset:'em'     },
+  { id:'inflation',       name:'Inflationsrückkehr',    desc:'CPI-Anstieg, Realzinsen negativ',             factor:-.12, asset:'mixed'  },
+  { id:'tech_selloff',    name:'Tech-Selloff −40%',    desc:'Multiple-Kompression, Growth-Abwertung',      factor:-.35, asset:'tech'   },
+  { id:'oil_spike',       name:'Öl +50%',             desc:'Energieschock, Stagflationsrisiko',             factor:-.09, asset:'mixed'  },
+  { id:'credit_crunch',   name:'Kreditklemme',        desc:'IG/HY-Spread-Ausweitung 150bps+',              factor:-.15, asset:'credit' },
+];
+
+// ─── Utils ────────────────────────────────────────────────────────────────────
+const setStatus = (text, live=false) => {
+  statusChip.textContent = text;
+  statusDot.className = 'status-dot' + (live?' live':'');
+};
+const fmtCur = (v, c=baseCurrencyEl.value) => typeof v==='number'
+  ? new Intl.NumberFormat('de-DE',{style:'currency',currency:c,maximumFractionDigits:0}).format(v) : '—';
+const fmtPct = (v) => typeof v==='number'
+  ? new Intl.NumberFormat('de-DE',{style:'percent',maximumFractionDigits:1}).format(v) : '—';
+const fmtNum = (v, d=2) => typeof v==='number' ? v.toFixed(d) : '—';
+
+function readApiKeys() {
+  return { openai:openaiKeyEl.value.trim(), finnhub:finnhubKeyEl.value.trim(), eodhd:eodhdKeyEl.value.trim() };
+}
+function apiHeaders() {
+  const k=readApiKeys(), h={};
+  if(k.openai)  h['X-OpenAI-Key']  = k.openai;
+  if(k.finnhub) h['X-Finnhub-Key'] = k.finnhub;
+  if(k.eodhd)   h['X-EODHD-Key']   = k.eodhd;
+  return h;
+}
+function saveApiKeys() {
+  sessionStorage.setItem(API_KEYS_STORE, JSON.stringify(readApiKeys()));
+  updateKeyBadges();
+}
+function loadApiKeys() {
+  try {
+    const k = JSON.parse(sessionStorage.getItem(API_KEYS_STORE)||'{}');
+    openaiKeyEl.value = k.openai||''; finnhubKeyEl.value = k.finnhub||''; eodhdKeyEl.value = k.eodhd||'';
+  } catch { sessionStorage.removeItem(API_KEYS_STORE); }
+  updateKeyBadges();
+}
+function setKeyBadge(provider, state) {
+  const el = $(provider+'Status');
+  if(!el) return;
+  el.className = 'key-badge kb-'+state;
+  el.textContent = {missing:'Missing',ready:'Ready',ok:'Connected',fail:'Fehler'}[state]||state;
+}
+function updateKeyBadges() {
+  const k=readApiKeys();
+  setKeyBadge('openai',  k.openai  ? 'ready':'missing');
+  setKeyBadge('finnhub', k.finnhub ? 'ready':'missing');
+  setKeyBadge('eodhd',   k.eodhd   ? 'ready':'missing');
+}
+async function requestJson(url, opts) {
+  const res = await fetch(`${apiBase}${url}`, {...opts, headers:{...(opts?.headers||{}), ...apiHeaders()}});
+  const ct = res.headers.get('content-type')||'';
+  if(!ct.includes('application/json')) {
+    const text = await res.text();
+    throw new Error(`Server antwortete mit HTML statt JSON (Status ${res.status}). Ist der lokale Server gestartet? (node server.js)`);
+  }
+  const data = await res.json();
+  if(!res.ok && !data.portfolioAnalysis) throw new Error(data.error||'Anfrage fehlgeschlagen');
+  return {ok:res.ok, data};
+}
+
+// ─── Mode toggle ──────────────────────────────────────────────────────────────
+function setMode(mode) {
+  analysisMode = mode;
+  $('modeExisting').classList.toggle('active', mode==='existing');
+  $('modeNew').classList.toggle('active', mode==='new');
+  for(const el of document.querySelectorAll('.new-only'))
+    el.classList.toggle('visible', mode==='new');
+  updateNoValWarn();
+}
+
+// ─── Row template ─────────────────────────────────────────────────────────────
+const ASSETS = ['Aktien','Aktien ETF','Anleihen','Gold','Cash','Immobilien','Alternatives','Private Markets','Hedge','Strukturiert','Unklassifiziert'];
+const CURRS  = ['EUR','USD','CHF','GBP','JPY','SEK','NOK'];
+
+function rowTpl(p={}) {
+  const id = crypto.randomUUID();
+  return `<tr data-row-id="${id}">
+    <td style="min-width:140px;">
+      <input data-field="name" value="${esc(p.name||'')}" placeholder="Instrumentname"/>
+    </td>
+    <td><input data-field="symbol" value="${esc(p.symbol||'')}" placeholder="AAPL.US" style="width:80px;"/></td>
+    <td style="min-width:100px;">
+      <select data-field="assetClass" style="width:100%;">
+        ${ASSETS.map(a=>`<option ${a===(p.assetClass||'Equity')?'selected':''}>${a}</option>`).join('')}
+      </select>
+    </td>
+    <td>
+      <select data-field="currency" style="width:58px;">
+        ${CURRS.map(c=>`<option ${c===(p.currency||baseCurrencyEl.value)?'selected':''}>${c}</option>`).join('')}
+      </select>
+    </td>
+    <td><input data-field="quantity" value="${esc(p.quantity||'')}" inputmode="decimal" placeholder="Qty" style="width:64px;"/></td>
+    <td><input data-field="amount" value="${esc(p.amount||'')}" inputmode="decimal" placeholder="Amount" style="width:80px;"/></td>
+    <td class="td-live" data-live style="min-width:90px;">
+      <span class="h-enrich loading">Loading…</span>
+    </td>
+    <td class="h-weight" data-weight>—</td>
+    <td><button type="button" class="remove-btn" title="Remove">×</button></td>
+  </tr>`;
+}
+
+const addPosition   = (p={}) => { positionsBody.insertAdjacentHTML('beforeend', rowTpl(p)); };
+const clearPositions = ()   => { positionsBody.innerHTML = ''; };
+
+function readPositions() {
+  return [...positionsBody.querySelectorAll('tr')].map(row=>{
+    const g = f => row.querySelector(`[data-field="${f}"]`)?.value.trim()||'';
+    return { name:g('name'),symbol:g('symbol'),isin:g('isin'),assetClass:g('assetClass'),currency:g('currency'),quantity:g('quantity'),amount:g('amount') };
+  });
+}
+
+// ─── Live enrichment ──────────────────────────────────────────────────────────
+async function enrichRow(row) {
+  const sym = row.querySelector('[data-field="symbol"]')?.value.trim();
+  if(!sym) return;
+  const liveCell = row.querySelector('[data-live]');
+  if(liveCell) liveCell.innerHTML = '<span class="h-enrich loading">Loading…</span>';
+  try {
+    const ticker   = sym.includes('.')?sym:sym+'.US';
+    const exchange = ticker.split('.')[1]||'US';
+    const {data}   = await requestJson(`/api/market?symbol=${encodeURIComponent(ticker)}&exchange=${encodeURIComponent(exchange)}`);
+
+    const price   = data?.finnhub?.quote?.c ?? data?.eodhd?.realtime?.close ?? data?.eodhd?.performance?.latestClose;
+    const prevC   = data?.finnhub?.quote?.pc;
+    const pct     = price&&prevC ? (price-prevC)/prevC : null;
+    const curCode = data?.eodhd?.fundamentals?.General?.CurrencyCode || data?.eodhd?.realtime?.currency || row.querySelector('[data-field="currency"]')?.value || 'USD';
+
+    if(liveCell) {
+      if(price) {
+        const fp  = new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:4}).format(price);
+        const cls = pct===null?'':'<span style="color:'+(pct>=0?'var(--green)':'var(--red)')+'"> '+(pct>=0?'+':'')+(pct*100).toFixed(2)+'%</span>';
+        liveCell.innerHTML = `<span class="h-enrich live">Live</span><br><span style="font-family:var(--mono);font-size:.76rem;">${fp} ${esc(curCode)}</span>${cls}`;
+      } else {
+        liveCell.innerHTML = '<span class="h-enrich error">No Price</span>';
+      }
+    }
+
+    // Auto-fill currency
+    const csEl = row.querySelector('[data-field="currency"]');
+    if(csEl && curCode && CURRS.includes(curCode)) csEl.value = curCode;
+
+    // Store for quantity-based valuation
+    if(price) row.dataset.livePrice = String(price);
+
+  } catch(e) {
+    if(liveCell) liveCell.innerHTML = `<span class="h-enrich error">Error</span>`;
+  }
+}
+
+// ─── Savings ──────────────────────────────────────────────────────────────────
+const FREQS = ['Monatlich','Quartalsweise','Halbjährlich','Jährlich','Einmalig'];
+function savingsTpl(p={}) {
+  const C=['EUR','USD','CHF','GBP'];
+  return `<div class="savings-card">
+    <div class="field-group"><label>Name / Fonds</label><input data-sf="name" value="${esc(p.name||'')}"/></div>
+    <div class="field-group"><label>Symbol</label><input data-sf="symbol" value="${esc(p.symbol||'')}"/></div>
+    <div class="field-group"><label>Betrag</label><input data-sf="amount" value="${esc(p.amount||'')}" inputmode="decimal"/></div>
+    <div class="field-group"><label>Währung</label><select data-sf="currency">${C.map(c=>`<option ${c===(p.currency||baseCurrencyEl.value)?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="field-group"><label>Frequenz</label><select data-sf="frequency">${FREQS.map(f=>`<option ${f===(p.frequency||'Monatlich')?'selected':''}>${f}</option>`).join('')}</select></div>
+    <button type="button" class="remove-btn" title="Remove">×</button>
+  </div>`;
+}
+const addSavingsPlan = (p={}) => { savingsBody.insertAdjacentHTML('beforeend', savingsTpl(p)); };
+function readSavingsPlans() {
+  return [...savingsBody.querySelectorAll('.savings-card')].map(card=>{
+    const g = f => card.querySelector(`[data-sf="${f}"]`)?.value.trim()||'';
+    return { name:g('name'),symbol:g('symbol'),assetClass:'Sparplan',currency:g('currency'),amount:g('amount'),frequency:g('frequency').toLowerCase() };
+  });
+}
+
+// ─── Instrument helpers ───────────────────────────────────────────────────────
+function posfromInst(inst) {
+  const isEtf = inst.type?.toLowerCase?.().includes('etf')||inst.type?.toLowerCase?.().includes('fund');
+  return { name:inst.description||inst.symbol||inst.isin||'', symbol:inst.symbol||inst.displaySymbol||'', isin:inst.isin||'', assetClass:isEtf?'Equity ETF':'Equity', currency:inst.currency||baseCurrencyEl.value, quantity:'', amount:'' };
+}
+function fillRowFromInst(row, inst) {
+  const p=posfromInst(inst);
+  for(const[f,v] of Object.entries(p)){const i=row.querySelector(`[data-field="${f}"]`);if(i&&v!=null)i.value=v;}
+}
+function findPosRow(m={}) {
+  return [...positionsBody.querySelectorAll('tr')].find(row=>{
+    const sym =row.querySelector('[data-field="symbol"]')?.value.trim().toLowerCase();
+    const isin=row.querySelector('[data-field="isin"]')?.value.trim().toLowerCase();
+    const name=row.querySelector('[data-field="name"]')?.value.trim().toLowerCase();
+    return (m.isin&&isin===m.isin?.toLowerCase())||(m.symbol&&sym===m.symbol?.toLowerCase())||(m.name&&name===m.name?.toLowerCase());
+  });
+}
+function scoreFallback(item, needle) {
+  const tokens = needle.toLowerCase().split(/\s+/);
+  const fields = [item.isin, item.symbol, item.displaySymbol, item.description].filter(Boolean).map(v=>v.toLowerCase());
+  let score = 0;
+  for(const tok of tokens) {
+    for(const f of fields) {
+      if(f === tok) score += 10;           // exact field match
+      else if(f.startsWith(tok)) score += 6; // prefix
+      else if(f.includes(tok)) score += 3;   // substring
+      else if(tok.includes(f) && f.length>=3) score += 2; // reverse substring
+    }
+  }
+  return score;
+}
+function searchFallback(query) {
+  if(!query.trim()) return [];
+  const scored = CLIENT_FALLBACK.map(i=>({...i, _score:scoreFallback(i,query)})).filter(i=>i._score>0);
+  return scored.sort((a,b)=>b._score-a._score).slice(0,8);
+}
+function resolveFallback(query) {
+  const results = searchFallback(query);
+  return results[0]||null;
+}
+async function resolveInstrument(query) {
+  try{ const {data}=await requestJson(`/api/instrument/resolve?query=${encodeURIComponent(query)}`); if(data.instrument) return data.instrument; }
+  catch{}
+  return resolveFallback(query);
+}
+
+// ─── Search ───────────────────────────────────────────────────────────────────
+function dedupe(arr) {
+  const seen=new Set();
+  return arr.filter(i=>{ const k=(i.isin||i.symbol||i.description||'').toUpperCase(); if(!k||seen.has(k)) return false; seen.add(k); return true; });
+}
+async function searchInstruments(query) {
+  if(query.trim().length<2){suggestions=[];renderSugg();return;}
+  // Always show offline fallback immediately while server query runs
+  const offlineHits = searchFallback(query);
+  suggestions = offlineHits;
+  if(suggestions.length) renderSugg();
+  // Then try server
+  try{
+    const {data}=await requestJson(`/api/search?query=${encodeURIComponent(query)}`);
+    const serverResults=(data.results||[]).map(r=>({...r,source:r.source||'API'}));
+    suggestions = dedupe([...serverResults, ...offlineHits]);
+    renderSugg();
+  }catch{
+    // Keep offline results; only show error hint if no offline hits either
+    if(!suggestions.length) renderSugg('Keine API-Schlüssel konfiguriert — zeige lokalen Index.');
+    else renderSugg();
+  }
+}
+function renderSugg(msg) {
+  activeSuggIdx = suggestions.length?0:-1;
+  if(msg&&!suggestions.length){searchDropdown.hidden=false;searchDropdown.innerHTML=`<div class="sr-empty">${esc(msg)}</div>`;return;}
+  if(!instrumentSearchEl.value.trim()){searchDropdown.hidden=true;return;}
+  if(!suggestions.length){
+    // Offer "add manually" instead of dead end
+    const q=esc(instrumentSearchEl.value.trim());
+    searchDropdown.hidden=false;
+    searchDropdown.innerHTML=`<div class="sr-item active" data-manual="1"><div><div class="sr-name">Add "${q}" manually</div><div class="sr-meta">Enter drücken oder klicken zum Hinzufügen</div></div><div class="sr-tag">Manuell</div></div>`;
+    return;
+  }
+  searchDropdown.hidden=false;
+  searchDropdown.innerHTML=suggestions.map((item,i)=>`
+    <div class="sr-item ${i===activeSuggIdx?'active':''}" data-index="${i}">
+      <div>
+        <div class="sr-name">${esc(item.description||item.symbol||'—')}</div>
+        <div class="sr-meta">${esc(item.displaySymbol||item.symbol||'—')} · ${esc(item.isin||'—')}</div>
+      </div>
+      <div class="sr-tag">${esc(item.source||'API')}</div>
+    </div>`).join('');
+}
+async function applySelection() {
+  if(isApplying) return; isApplying=true;
+  const query=instrumentSearchEl.value.trim();
+  try{
+    const sel=suggestions[activeSuggIdx]||suggestions[0]||(query?await resolveInstrument(query):null);
+    if(!sel&&!query) return;
+    if(!sel){ addPosition({name:query,symbol:query,currency:baseCurrencyEl.value}); return; }
+    addPosition(posfromInst(sel));
+    const newRow=positionsBody.querySelector('tr:last-child');
+    if(newRow) enrichRow(newRow).catch(()=>{});
+    instrumentSearchEl.value=''; suggestions=[]; renderSugg();
+    setStatus('Position hinzugefügt',false);
+    updateNoValWarn();
+    saveState();
+  }finally{isApplying=false;}
+}
+
+// No-val warning removed — IC rating reflects missing weights silently
+function updateNoValWarn() {}
+
+// ─── State persistence ────────────────────────────────────────────────────────
+function saveState() {
+  localStorage.setItem(PORTFOLIO_STORE, JSON.stringify({
+    mode:analysisMode, baseCurrency:baseCurrencyEl.value,
+    portfolioName:portfolioNameEl.value, objective:objectiveEl.value,
+    horizon:horizonEl.value, riskProfile:riskProfileEl.value,
+    targetReturn:targetReturnEl.value, liquidityReserve:liquidityReserveEl.value,
+    maxDrawdown:maxDrawdownEl.value, startCapital:startCapitalEl.value,
+    newCapital:newCapitalEl.value, entryPreference:entryPreferenceEl.value,
+    positions:readPositions(), savingsPlans:readSavingsPlans()
+  }));
+}
+function loadState() {
+  try{
+    const s=JSON.parse(localStorage.getItem(PORTFOLIO_STORE)||'null');
+    if(!s||(!s.positions?.length&&!s.savingsPlans?.length)) return false;
+    setMode(s.mode||'existing');
+    baseCurrencyEl.value    =s.baseCurrency   ||'EUR';
+    portfolioNameEl.value   =s.portfolioName  ||'Institutional Portfolio';
+    objectiveEl.value       =s.objective      ||'';
+    horizonEl.value         =s.horizon        ||'';
+    riskProfileEl.value     =s.riskProfile    ||'';
+    targetReturnEl.value    =s.targetReturn   ||'';
+    liquidityReserveEl.value=s.liquidityReserve||'';
+    maxDrawdownEl.value     =s.maxDrawdown    ||'';
+    startCapitalEl.value    =s.startCapital   ||'';
+    newCapitalEl.value      =s.newCapital     ||'';
+    entryPreferenceEl.value =s.entryPreference||'';
+    clearPositions();
+    (s.positions||[]).forEach(p=>{ addPosition(p); });
+    // re-enrich loaded rows
+    setTimeout(()=>{
+      positionsBody.querySelectorAll('tr').forEach(row=>{ if(row.querySelector('[data-field="symbol"]')?.value.trim()) enrichRow(row).catch(()=>{}); });
+    },300);
+    (s.savingsPlans||[]).forEach(sp=>addSavingsPlan(sp));
+    return true;
+  }catch{localStorage.removeItem(PORTFOLIO_STORE);return false;}
+}
+
+// ─── Payload builder ──────────────────────────────────────────────────────────
+function buildPayload(extra={}) {
+  const rows=[...positionsBody.querySelectorAll('tr')];
+  const rawPos=readPositions().map((p,i)=>{
+    const row=rows[i];
+    const lp=row?.dataset?.livePrice?Number(row.dataset.livePrice):undefined;
+    return (p.quantity&&!p.amount&&lp)?{...p,price:String(lp)}:p;
+  });
+  return {
+    baseCurrency:baseCurrencyEl.value, analysisMode, portfolioName:portfolioNameEl.value,
+    objective:objectiveEl.value, horizon:horizonEl.value, riskProfile:riskProfileEl.value,
+    targetReturn:targetReturnEl.value, liquidityReserve:liquidityReserveEl.value,
+    maxDrawdown:maxDrawdownEl.value, startCapital:startCapitalEl.value,
+    newCapital:newCapitalEl.value, entryPreference:entryPreferenceEl.value,
+    positions:rawPos, savingsPlans:readSavingsPlans(), ...extra
+  };
+}
+
+// ─── IC Rating engine ─────────────────────────────────────────────────────────
+function computeICRating(a) {
+  const hasVal = a.weightingMethod!=='equal_weight_fallback';
+  const eqW    = (a.assetAllocation||[]).filter(i=>i.key.toLowerCase().includes('equity')||i.key.toLowerCase().includes('aktie')).reduce((s,i)=>s+i.weight,0);
+  const conc   = (a.largestPositions||[])[0]?.weight||0;
+  const oc     = a.institutionalResearch?.overlap?.length||0;
+  const risk   = a.institutionalResearch?.portfolioRisk;
+  const flags  = (a.flags||[]).length;
+  const enriched=a.institutionalResearch?.enrichedPositions||[];
+  const liveCount=enriched.filter(p=>p.dataQuality?.eodhdConfigured||p.dataQuality?.finnhubConfigured).length;
+
+  let rating='HOLD', conviction='Mittel', dataConf='Niedrig', execReady='Nein', badgeClass='ic-hold';
+  let convPct=40, dataPct=20, summary='';
+
+  // Data confidence
+  const total=readPositions().length||1;
+  dataPct = Math.round((liveCount/total)*100);
+  if(dataPct>=80) dataConf='Hoch';
+  else if(dataPct>=40) dataConf='Mittel';
+  else dataConf='Niedrig';
+
+  if(!hasVal){
+    rating='HOLD'; conviction='Niedrig'; execReady='Nein'; badgeClass='ic-nodata';
+    convPct=15; summary='No real market values — weighting non-calculable. Enter quantity or amount per position before execution decisions can be made.';
+  } else if(conc>0.45||oc>6){
+    rating='SELECTIVE TRIM'; conviction='Mittel-Hoch'; execReady='Bedingt'; badgeClass='ic-trim';
+    convPct=65; summary='Significant concentration or overlap detected. Selective reduction or reallocation of new capital recommended before adding exposure.';
+  } else if(eqW>0.88&&!['Growth','Aggressive'].some(p=>riskProfileEl.value.includes(p))){
+    rating='HOLD — REVIEW'; conviction='Mittel'; execReady='Bedingt'; badgeClass='ic-hold';
+    convPct=45; summary='Equity weight exceeds 88% without corresponding aggressive risk mandate. Review liquidity reserve and drawdown tolerance before confirmation.';
+  } else if(flags<=2&&dataPct>=60&&hasVal){
+    rating='BUY / ADD'; conviction='Hoch'; execReady='Ja'; badgeClass='ic-buy';
+    convPct=80; summary='No dominant structural issues identified. Portfolio architecture sound. Execute after confirming valuations and entry timing.';
+  } else if(flags<=4&&hasVal){
+    rating='BUY / HOLD'; conviction='Mittel-Hoch'; execReady='Ja'; badgeClass='ic-buy';
+    convPct=65; summary='Portfolio investable with minor structural observations. Review flagged items; no blocking issues for maintained or incremental positions.';
+  } else {
+    rating='HOLD'; conviction='Mittel'; execReady='Prüfung erforderlich'; badgeClass='ic-hold';
+    convPct=35; summary='Multiple structural or data flags open. Resolve data gaps and review concentration before execution confirmation.';
+  }
+
+  return {rating,conviction,dataConf,execReady,badgeClass,convPct,dataPct,summary};
+}
+
+// ─── Render helpers ───────────────────────────────────────────────────────────
+const BAR_COLORS=['bar-equity','bar-bond','bar-cash','bar-alt','bar-cur','bar-equity'];
+function renderAlloc(container, rows, colorClass='bar-equity') {
+  if(!rows?.length){container.innerHTML='<div style="color:var(--ink3);font-size:.74rem;padding:8px 0;">Keine Daten</div>';return;}
+  const colors=[...BAR_COLORS];
+  container.innerHTML=rows.slice(0,10).map((r,i)=>`
+    <div class="alloc-row">
+      <div class="alloc-name" title="${esc(r.key)}">${esc(r.key)}</div>
+      <div class="alloc-bar-wrap"><div class="alloc-bar-fill ${colors[i%colors.length]}" style="width:${Math.min(r.weight*100,100)}%"></div></div>
+      <div class="alloc-pct">${fmtPct(r.weight)}</div>
+    </div>`).join('');
+}
+function renderFlags(container, items, cls) {
+  const icons={flag_str:'✦',flag_risk:'⚠',flag_action:'→',flag_timing:'◉'};
+  container.innerHTML = (items||[]).length
+    ? items.map(i=>`<div class="flag-item ${cls}"><span class="flag-icon">${icons[cls]||'·'}</span>${esc(i)}</div>`).join('')
+    : `<div class="flag-item ${cls}" style="opacity:.5">None identified</div>`;
+}
+
+function renderOverview(a) {
+  const risk=a.institutionalResearch?.portfolioRisk;
+  const indik=a.weightingMethod==='equal_weight_fallback';
+
+  // KPIs
+  $('kpiValue').textContent = indik ? '— (no weights)' : fmtCur(a.totalMarketValue,a.baseCurrency);
+  $('kpiValue').style.color = indik?'var(--ink3)':'#fff';
+  $('kpiVol').textContent   = fmtPct(risk?.volatility);
+  $('kpiSharpe').textContent= fmtNum(risk?.sharpe);
+  $('kpiDD').textContent    = fmtPct(risk?.maxDrawdown);
+
+  // Risk KPIs tab
+  $('rVol').textContent    = fmtPct(risk?.volatility);
+  $('rSharpe').textContent = fmtNum(risk?.sharpe);
+  $('rSortino').textContent= fmtNum(risk?.sortino);
+  $('rVar').textContent    = fmtPct(risk?.var95Daily);
+  $('rCvar').textContent   = fmtPct(risk?.cvar95Daily);
+  $('rMdd').textContent    = fmtPct(risk?.maxDrawdown);
+
+  // IC Rating
+  const ic=computeICRating(a);
+  const badge=$('icRatingBadge');
+  badge.textContent=ic.rating; badge.className='ic-rating-badge '+ic.badgeClass;
+  $('icRating').textContent=ic.rating;
+  $('icConviction').textContent=ic.conviction;
+  $('icDataConf').textContent=ic.dataConf;
+  $('icExecReady').textContent=ic.execReady;
+  $('icConvictionBar').style.width=ic.convPct+'%';
+  $('icDataConfBar').style.width=ic.dataPct+'%';
+  $('icSummary').textContent=ic.summary;
+
+  // Allocations
+  renderAlloc($('assetAlloc'), a.assetAllocation);
+
+  // Currency: prefer lookt-through, fallback to position currency
+  const curData = a.institutionalResearch?.lookthroughExposure?.currencies || a.currencyAllocation;
+  renderAlloc($('currencyAlloc'), curData, 'bar-cur');
+
+  // Flags
+  renderFlags($('strengthFlags'), a.strengths, 'flag-str');
+  renderFlags($('riskFlags'),     a.flags,     'flag-risk');
+  renderFlags($('actionFlags'),   a.actions,   'flag-action');
+  renderFlags($('timingFlags'),   a.timing,    'flag-timing');
+
+  // Weight cells in table
+  for(const pos of (a.positions||[])){
+    const rows=[...positionsBody.querySelectorAll('tr')];
+    const row=rows.find(r=>r.querySelector('[data-field="symbol"]')?.value.trim()===pos.symbol&&r.querySelector('[data-field="name"]')?.value.trim()===pos.name);
+    const wc=row?.querySelector('[data-weight]');
+    if(wc){
+      wc.textContent=indik?'≈ '+fmtPct(pos.weight||1/(a.positions.length||1)):fmtPct(pos.weight);
+      wc.className='h-weight'+(indik?' indik':'');
+    }
+  }
+}
+
+function renderLookthrough(a) {
+  const ir=a.institutionalResearch;
+  if(!ir) return;
+
+  // Sectors & countries
+  const sectors   = ir.lookthroughExposure?.sectors   || [];
+  const countries = ir.lookthroughExposure?.countries || [];
+  renderAlloc($('sectorAlloc'),  sectors,   'bar-equity');
+  renderAlloc($('countryAlloc'), countries, 'bar-cur');
+
+  // Overlap
+  const overlap=ir.overlap||[];
+  const ob=$('overlapBody');
+  if(!overlap.length){ob.innerHTML='<tr><td colspan="5" style="color:var(--ink3);padding:12px 8px;">Kein signifikanter Overlap erkannt.or holdings data not loaded.</td></tr>';return;}
+  ob.innerHTML=overlap.slice(0,20).map(o=>`<tr>
+    <td>${esc(o.name||'—')}</td>
+    <td style="font-family:var(--mono);">${esc(o.code||'—')}</td>
+    <td style="font-family:var(--mono);">${fmtPct(o.totalExposure)}</td>
+    <td><div class="exp-bar"><div class="exp-fill" style="width:${Math.min(o.totalExposure*500,100)}%"></div></div></td>
+    <td style="font-size:.7rem;color:var(--ink3);">${(o.sources||[]).map(s=>esc(s.position)).join(', ')}</td>
+  </tr>`).join('');
+
+  // Top holdings
+  const thb=$('topHoldingsBody');
+  const allHoldings=[];
+  (ir.enrichedPositions||[]).forEach(pos=>{
+    (pos.topHoldings||[]).forEach(h=>{
+      if(h.weight>0) allHoldings.push({...h,portfolioExposure:(pos.weight||0)*h.weight});
+    });
+  });
+  const aggregated={};
+  allHoldings.forEach(h=>{
+    const key=(h.isin||h.code||h.name||'').toUpperCase();
+    if(!key) return;
+    aggregated[key]??={name:h.name,isin:h.isin||'',sector:h.sector||'',country:h.country||'',exposure:0};
+    aggregated[key].exposure+=h.portfolioExposure;
+  });
+  const sorted=Object.values(aggregated).sort((a,b)=>b.exposure-a.exposure).slice(0,20);
+  if(!sorted.length){thb.innerHTML='<tr><td colspan="5" style="color:var(--ink3);padding:12px 8px;">Keine Holdings-Daten. EODHD-Schlüssel für ETF-Look-through erforderlich.</td></tr>';return;}
+  thb.innerHTML=sorted.map(h=>`<tr>
+    <td style="color:var(--ink);">${esc(h.name||'—')}</td>
+    <td style="font-family:var(--mono);font-size:.7rem;">${esc(h.isin||'—')}</td>
+    <td style="color:var(--ink2);">${esc(h.sector||'—')}</td>
+    <td style="color:var(--ink2);">${esc(h.country||'—')}</td>
+    <td style="font-family:var(--mono);">${fmtPct(h.exposure)}</td>
+  </tr>`).join('');
+}
+
+function renderScenarios(a) {
+  const sg=$('scenarioGrid');
+  const risk=a.institutionalResearch?.portfolioRisk;
+  const eqW=(a.assetAllocation||[]).filter(i=>i.key.toLowerCase().includes('equity')||i.key.toLowerCase().includes('aktie')).reduce((s,i)=>s+i.weight,0);
+  const bondW=(a.assetAllocation||[]).filter(i=>i.key.toLowerCase().includes('bond')||i.key.toLowerCase().includes('anleihe')).reduce((s,i)=>s+i.weight,0);
+  const totalVal=a.totalMarketValue||0;
+
+  sg.innerHTML=SCENARIOS.map(sc=>{
+    let impact=0;
+    if(sc.asset==='equity')  impact=totalVal*eqW*sc.factor;
+    else if(sc.asset==='bond') impact=totalVal*bondW*sc.factor;
+    else if(sc.asset==='fx')   impact=totalVal*0.6*sc.factor;
+    else if(sc.asset==='em')   impact=totalVal*eqW*0.3*sc.factor;
+    else if(sc.asset==='tech') impact=totalVal*eqW*0.4*sc.factor;
+    else                       impact=totalVal*(eqW*0.6+bondW*0.3)*sc.factor;
+
+    const pctImpact=totalVal?impact/totalVal:sc.factor*0.5;
+    const color=pctImpact<-0.15?'var(--red)':pctImpact<-0.05?'var(--yellow)':'var(--ink2)';
+    return `<div class="scenario-card">
+      <div class="scenario-name">${esc(sc.name)}</div>
+      <div class="scenario-impact" style="color:${color};">${totalVal?fmtCur(impact):fmtPct(pctImpact)}</div>
+      <div class="scenario-desc">${esc(sc.desc)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderBenchmark(a) {
+  const risk=a.institutionalResearch?.portfolioRisk;
+  if(!risk){$('benchmarkBody').innerHTML='<tr><td colspan="5" style="color:var(--ink3);padding:16px;">Zuerst Analyse starten.</td></tr>';return;}
+
+  const bm=$('benchmarkSelect').value;
+  // Benchmark proxies (approximate empirical values)
+  const BM_DATA={
+    'MSCI World':{vol:.136,sharpe:.72,maxdd:-.342,ret:.0885},
+    'MSCI ACWI':{vol:.138,sharpe:.71,maxdd:-.348,ret:.087},
+    '60/40':{vol:.082,sharpe:.65,maxdd:-.211,ret:.066},
+    'S&P 500':{vol:.152,sharpe:.78,maxdd:-.336,ret:.105},
+    'Custom':{vol:null,sharpe:null,maxdd:null,ret:null}
+  };
+  const bmd=BM_DATA[bm]||BM_DATA['MSCI World'];
+
+  const rows=[
+    ['Volatilität p.a.',      risk.volatility,    bmd.vol,    true],
+    ['Sharpe Ratio',         risk.sharpe,        bmd.sharpe, false],
+    ['Sortino Ratio',        risk.sortino,       null,       false],
+    ['Max. Drawdown',         risk.maxDrawdown,   bmd.maxdd,  true],
+    ['Jahresrendite (Schätzung)', risk.annualReturn,  bmd.ret,    false],
+    ['VaR 95% (tägl.)',      risk.var95Daily,    null,       true],
+  ];
+
+  $('benchmarkBody').innerHTML=rows.map(([label,val,bval,isPct])=>{
+    const fv  = isPct?fmtPct(val)  : fmtNum(val);
+    const fbv = bval!==null?(isPct?fmtPct(bval):fmtNum(bval)):'—';
+    const diff= (val!==null&&val!==undefined&&bval!==null)?(val-bval):null;
+    const fDiff= diff!==null?(isPct?fmtPct(diff):`${diff>=0?'+':''}${diff.toFixed(2)}`):'—';
+    const dColor= diff===null?'var(--ink3)':diff>=0?'var(--green)':'var(--red)';
+    let assess='—';
+    if(diff!==null){
+      if(label.includes('Sharpe')||label.includes('Return')) assess=diff>=0.05?'✦ Besser':diff<=-0.05?'⚠ Schlechter':'≈ Vergleichbar';
+      else if(label.includes('Vol')||label.includes('Drawdown')||label.includes('VaR')) assess=diff<=-0.01?'✦ Weniger Risiko':diff>=0.01?'⚠ Mehr Risiko':'≈ Vergleichbar';
+    }
+    return `<tr>
+      <td style="color:var(--ink);font-weight:500;">${esc(label)}</td>
+      <td class="mono hi">${fv}</td>
+      <td class="mono">${fbv}</td>
+      <td class="mono" style="color:${dColor};">${fDiff}</td>
+      <td style="font-size:.72rem;color:var(--ink2);">${esc(assess)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderRebalancing(a) {
+  const rb=$('rebRows');
+  if(!a?.positions?.length){rb.innerHTML='<div style="color:var(--ink3);font-size:.78rem;padding:8px 0;">Bitte Live-Daten laden.</div>';return;}
+  const indik=a.weightingMethod==='equal_weight_fallback';
+  const total=a.totalMarketValue||0;
+
+  rb.innerHTML=a.positions.map(pos=>{
+    const actual=pos.weight||0;
+    const target=targetAllocation[pos.symbol]??null;
+    const drift=target!==null?actual-target:null;
+    const driftColor=drift===null?'var(--ink3)':Math.abs(drift)>0.05?'var(--red)':Math.abs(drift)>0.02?'var(--yellow)':'var(--green)';
+    const action=drift===null?'—':drift>0.05?`Reduce ${fmtCur(drift*total)}`:drift<-0.05?`Add ${fmtCur(Math.abs(drift)*total)}`:'Within band';
+    return `<div class="reb-row">
+      <div class="reb-name" title="${esc(pos.name)}">${esc(pos.name||pos.symbol||'—')}</div>
+      <div class="reb-bars">
+        <div class="reb-label-row">
+          <span>Actual: ${fmtPct(actual)}</span>
+          ${target!==null?`<span>Target: ${fmtPct(target)}</span>`:'<span style="color:var(--ink3);">No target set</span>'}
+        </div>
+        <div class="reb-track">
+          <div class="reb-actual" style="width:${Math.min(actual*100,100)}%"></div>
+          ${target!==null?`<div class="reb-target" style="left:${Math.min(target*100,100)}%"></div>`:''}
+        </div>
+      </div>
+      <div class="reb-drift" style="color:${driftColor};">${drift!==null?((drift>=0?'+':'')+fmtPct(drift)):'—'}</div>
+      <div class="reb-action" style="color:${drift!==null&&Math.abs(drift)>0.05?'var(--accent)':'var(--ink3)'};">${esc(action)}</div>
+    </div>`;
+  }).join('');
+
+  // Generate trade recommendations
+  const trades=[];
+  a.positions.forEach(pos=>{
+    const actual=pos.weight||0;
+    const target=targetAllocation[pos.symbol]??null;
+    if(target===null||total===0) return;
+    const drift=actual-target;
+    if(Math.abs(drift)>0.03){
+      const amt=Math.abs(drift)*total;
+      trades.push({name:pos.name||pos.symbol,direction:drift>0?'SELL / REDUCE':'BUY / ADD',amount:fmtCur(amt),rationale:`Drift ${(drift*100).toFixed(1)}% vs target; rebalance to restore allocation`});
+    }
+  });
+
+  if(trades.length){
+    $('tradeBlock').style.display='block';
+    $('tradeBody').innerHTML=trades.map(t=>`<tr>
+      <td style="color:var(--ink);">${esc(t.name)}</td>
+      <td style="color:${t.direction.startsWith('BUY')?'var(--green)':'var(--red)'};font-weight:600;">${esc(t.direction)}</td>
+      <td class="mono">${esc(t.amount)}</td>
+      <td style="font-size:.72rem;color:var(--ink2);">${esc(t.rationale)}</td>
+    </tr>`).join('');
+  }else{
+    $('tradeBlock').style.display='none';
+  }
+}
+
+function renderDataQuality(a) {
+  const enriched=a.institutionalResearch?.enrichedPositions||[];
+  const live=enriched.filter(p=>p.dataQuality?.finnhubConfigured||p.dataQuality?.eodhdConfigured).length;
+  const withHist=enriched.filter(p=>p.dataQuality?.priceObservations>30).length;
+  const withHold=enriched.filter(p=>p.dataQuality?.holdingsCount>0).length;
+  const dq=$('dataQualityPanel');
+  dq.style.background=live>0?'rgba(46,204,113,.06)':'var(--panel)';
+  dq.style.borderColor=live>0?'var(--green2)':'var(--border)';
+  dq.innerHTML=`<div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:${live>0?'var(--green)':'var(--ink3)'};margin-bottom:8px;">Data Quality Report</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+      <div><div class="label">API Coverage</div><div class="val">${live}/${enriched.length}</div></div>
+      <div><div class="label">Price History</div><div class="val">${withHist}/${enriched.length}</div></div>
+      <div><div class="label">Holdings Data</div><div class="val">${withHold}/${enriched.length}</div></div>
+      <div><div class="label">Weighting</div><div class="val" style="font-size:.78rem;">${a.weightingMethod==='equal_weight_fallback'?'⚠ Indicative':'✦ Real'}</div></div>
+    </div>`;
+}
+
+// ─── Savings projection ───────────────────────────────────────────────────────
+function runProjection() {
+  const monthly  = Number($('projMonthly').value)||625;
+  const initial  = Number($('projInitial').value)||50000;
+  const baseRet  = (Number($('projReturn').value)||7)/100;
+  const scen     = $('projScenario').value;
+  const ret      = scen==='bull'?baseRet+.03:scen==='bear'?baseRet-.03:baseRet;
+
+  const rows=[];
+  let value=initial, invested=initial;
+  for(let y=1;y<=20;y++){
+    const startVal=value;
+    const annualDCA=monthly*12;
+    value = value*(1+ret) + annualDCA;
+    invested += annualDCA;
+    const ytdRet=(value-startVal-annualDCA)/startVal;
+    rows.push({year:y, value, invested, gain:value-invested, gainPct:(value-invested)/invested, ytd:ytdRet});
+  }
+
+  const years=[1,2,3,5,7,10,15,20];
+  $('projBody').innerHTML=rows.filter(r=>years.includes(r.year)).map(r=>`<tr>
+    <td style="color:var(--ink);">Jahr ${r.year}</td>
+    <td style="color:#fff;font-weight:600;">${fmtCur(r.value,'EUR')}</td>
+    <td>${fmtCur(r.invested,'EUR')}</td>
+    <td style="color:var(--green);">${fmtCur(r.gain,'EUR')}</td>
+    <td style="color:var(--green);">${fmtPct(r.gainPct)}</td>
+    <td style="color:${r.ytd>=0?'var(--green)':'var(--red)'};">${fmtPct(r.ytd)}</td>
+  </tr>`).join('');
+}
+
+// ─── Core load / analyze ──────────────────────────────────────────────────────
+async function loadLiveData() {
+  setStatus('Lädt…', false);
+  updateNoValWarn();
+  const {data}=await requestJson('/api/portfolio/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(buildPayload())});
+  lastPortfolioResult=data;
+  renderOverview(data.portfolioAnalysis);
+  renderLookthrough(data.portfolioAnalysis);
+  renderScenarios(data.portfolioAnalysis);
+  renderBenchmark(data.portfolioAnalysis);
+  renderRebalancing(data.portfolioAnalysis);
+  renderDataQuality(data.portfolioAnalysis);
+  const hasLive=data.portfolioAnalysis.institutionalResearch?.enrichedPositions?.some(p=>p.dataQuality?.eodhdConfigured||p.dataQuality?.finnhubConfigured);
+  setStatus(hasLive?'Live Data':'Fallback', hasLive);
+  saveState();
+  return data;
+}
+
+async function runICAnalysis() {
+  setStatus('IC-Analyse…', false);
+  $('analysisOutput').textContent='Erstelle Investment-Committee-Memorandum…';
+  $('plausibilityOutput').textContent='Plausibilitätsprüfung läuft…';
+  switchTab('panel-memo');
+
+  // Plausibility
+  try{
+    const pl=await requestJson('/api/portfolio/plausibility',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(buildPayload())});
+    if(pl.ok) $('plausibilityOutput').textContent=pl.data.plausibility||'Plausibilitätsprüfung abgeschlossen.';
+    else $('plausibilityOutput').textContent='OpenAI-Schlüssel für Plausibilitätsprüfung erforderlich.';
+  }catch(e){ $('plausibilityOutput').textContent='Plausibilitätsprüfung fehlgeschlagen: '+e.message; }
+
+  // Full analysis
+  try{
+    const {ok,data}=await requestJson('/api/portfolio/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(buildPayload())});
+    if(ok&&data.analysis){
+      $('analysisOutput').textContent=data.analysis;
+      $('memoMeta').textContent=`Model: ${data.model||'—'} · ${new Date().toLocaleDateString('de-DE')}`;
+    }else{
+      $('analysisOutput').textContent=renderFallbackMemo(data.portfolioAnalysis);
+    }
+    if(data.portfolioAnalysis){
+      lastPortfolioResult=data;
+      renderOverview(data.portfolioAnalysis);
+      renderLookthrough(data.portfolioAnalysis);
+      renderScenarios(data.portfolioAnalysis);
+      renderBenchmark(data.portfolioAnalysis);
+      renderRebalancing(data.portfolioAnalysis);
+      renderDataQuality(data.portfolioAnalysis);
+    }
+    setStatus('Analyse bereit', true);
+  }catch(e){ $('analysisOutput').textContent='Analyse fehlgeschlagen: '+e.message; setStatus('Fehler',false); }
+}
+
+// ─── Fallback memo ────────────────────────────────────────────────────────────
+function renderFallbackMemo(a) {
+  if(!a) return 'No portfolio data.';
+  const indik=a.weightingMethod==='equal_weight_fallback';
+  const risk=a.institutionalResearch?.portfolioRisk;
+  const ic=computeICRating(a);
+  const str=(a.strengths||[]).map(i=>`  ✦ ${i}`).join('\n');
+  const ris=(a.flags    ||[]).map(i=>`  ⚠ ${i}`).join('\n');
+  const act=(a.actions  ||[]).map(i=>`  → ${i}`).join('\n');
+  const tim=(a.timing   ||[]).map(i=>`  ◉ ${i}`).join('\n');
+  const top=(a.largestPositions||[]).slice(0,5).map(p=>`  ${p.name}: ${fmtPct(p.weight)}`).join('\n');
+  const ast=(a.assetAllocation||[]).map(i=>`  ${i.key.padEnd(22)}${fmtPct(i.weight)}`).join('\n');
+  const cur=(a.currencyAllocation||[]).map(i=>`  ${i.key.padEnd(22)}${fmtPct(i.weight)}`).join('\n');
+  const ov=(a.institutionalResearch?.overlap||[]);
+
+  return `═══════════════════════════════════════════════════════════
+  INVESTMENT COMMITTEE MEMORANDUM
+  ${portfolioNameEl.value||'Portfolio Analysis'}
+  ${new Date().toLocaleDateString('de-DE',{year:'numeric',month:'long',day:'numeric'})}
+═══════════════════════════════════════════════════════════
+${indik?'\n⚠  INDICATIVE ONLY — No real market values available.\n   Enter quantity or amount per position.\n':''}
+IC RATING        ${ic.rating}
+Conviction       ${ic.conviction}
+Data Confidence  ${ic.dataConf}
+Execution Ready  ${ic.execReady}
+
+EXECUTIVE SUMMARY
+─────────────────────────────────────────────────────────────
+${ic.summary}
+
+MANDATE
+  Objective:    ${objectiveEl.value||'—'}
+  Horizon:      ${horizonEl.value||'—'}
+  Risk Profile: ${riskProfileEl.value||'—'}
+  Target Return:${targetReturnEl.value||'—'}
+
+PORTFOLIO VALUE
+  ${indik?'Indicative (equal-weight)':fmtCur(a.totalMarketValue,a.baseCurrency)}
+
+RISK METRICS
+  Volatilität p.a.:    ${fmtPct(risk?.volatility)}
+  Sharpe Ratio:       ${fmtNum(risk?.sharpe)}
+  Sortino Ratio:          ${fmtNum(risk?.sortino)}
+  Max. Drawdown:       ${fmtPct(risk?.maxDrawdown)}
+  VaR 95% (tägl.):      ${fmtPct(risk?.var95Daily)}
+  CVaR 95% (tägl.):    ${fmtPct(risk?.cvar95Daily)}
+  Overlap Positions:  ${a.institutionalResearch?.overlap?.length??'—'}
+
+STRATEGIC ASSET ALLOCATION
+${ast||'  No allocation data.'}
+
+TOP POSITIONS
+${top||'  No positions entered.'}
+
+CURRENCY RISK (LOOK-THROUGH)
+${cur||'  No currency data.'}
+
+STRENGTHS
+${str||'  None identified.'}
+
+RISK FACTORS
+${ris||'  No structural issues flagged.'}
+
+HOLDINGS OVERLAP / CONCENTRATION
+${ov.length?ov.slice(0,8).map(o=>`  ${(o.name||o.code||'—').padEnd(30)}${fmtPct(o.totalExposure)}`).join('\n'):'  Kein signifikanter Overlap erkannt.'}
+
+ACTION ITEMS
+${act||'  No immediate actions required.'}
+
+TIMING & EXECUTION
+${tim||'  No timing signals active.'}
+
+─────────────────────────────────────────────────────────────
+NOTE: Activate OpenAI API key for full IC-grade analysis.
+═══════════════════════════════════════════════════════════`;
+}
+
+// ─── FX ───────────────────────────────────────────────────────────────────────
+async function refreshFx() {
+  try{
+    const t=baseCurrencyEl.value, f=t==='EUR'?'USD':'EUR';
+    const {data}=await requestJson(`/api/fx?from=${f}&to=${t}`);
+    $('fxVal').textContent=data.rate.toFixed(4);
+  }catch{ $('fxVal').textContent='—'; }
+}
+
+// ─── Tab navigation ───────────────────────────────────────────────────────────
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tb-tab').forEach(t=>t.classList.remove('active'));
+  const pane=$(tabId); if(pane) pane.classList.add('active');
+  document.querySelectorAll(`.tb-tab[data-tab="${tabId}"]`).forEach(t=>t.classList.add('active'));
+}
+
+// ─── Event wiring ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.tb-tab').forEach(tab=>tab.addEventListener('click',()=>switchTab(tab.dataset.tab)));
+
+$('modeExisting').addEventListener('click',()=>setMode('existing'));
+$('modeNew').addEventListener('click',()=>setMode('new'));
+
+positionsBody.addEventListener('click',e=>{
+  if(e.target.matches('.remove-btn')){e.target.closest('tr').remove();updateNoValWarn();}
+});
+positionsBody.addEventListener('input',()=>{
+  clearTimeout(portfolioTimer);
+  portfolioTimer=setTimeout(()=>{updateNoValWarn();loadLiveData().catch(()=>{});},600);
+});
+positionsBody.addEventListener('change',async e=>{
+  const f=e.target.dataset.field;
+  if(!['name','symbol','isin'].includes(f)) return;
+  const q=e.target.value.trim(), row=e.target.closest('tr');
+  if(!q||!row) return;
+  const cn=row.querySelector('[data-field="name"]')?.value.trim();
+  const cs=row.querySelector('[data-field="symbol"]')?.value.trim();
+  if(cn&&cs) return; // already filled
+  const inst=await resolveInstrument(q).catch(()=>null);
+  if(inst){fillRowFromInst(row,inst);await enrichRow(row).catch(()=>{});setStatus('Angereichert',false);}
+});
+
+savingsBody.addEventListener('click',e=>{ if(e.target.matches('.remove-btn')) e.target.closest('.savings-card').remove();});
+
+instrumentSearchEl.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>searchInstruments(instrumentSearchEl.value),250);});
+instrumentSearchEl.addEventListener('keydown',e=>{
+  if(searchDropdown.hidden||!suggestions.length) return;
+  if(e.key==='ArrowDown'){e.preventDefault();activeSuggIdx=Math.min(activeSuggIdx+1,suggestions.length-1);renderSugg();}
+  if(e.key==='ArrowUp'){e.preventDefault();activeSuggIdx=Math.max(activeSuggIdx-1,0);renderSugg();}
+  if(e.key==='Enter'){e.preventDefault();applySelection().catch(()=>{});}
+  if(e.key==='Escape'){searchDropdown.hidden=true;}
+});
+instrumentSearchEl.addEventListener('blur',()=>setTimeout(()=>{searchDropdown.hidden=true;},200));
+searchDropdown.addEventListener('mousedown',e=>{
+  const item=e.target.closest('.sr-item'); if(!item) return;
+  e.preventDefault();
+  if(item.dataset.manual){
+    // Add as custom position
+    const q=instrumentSearchEl.value.trim();
+    addPosition({name:q,symbol:q,currency:baseCurrencyEl.value});
+    instrumentSearchEl.value=''; suggestions=[]; renderSugg();
+    const newRow=positionsBody.querySelector('tr:last-child');
+    if(newRow) enrichRow(newRow).catch(()=>{});
+    updateNoValWarn(); saveState();
+    return;
+  }
+  activeSuggIdx=Number(item.dataset.index);
+  applySelection().catch(()=>{});
+});
+
+$('addPositionBtn').addEventListener('click',()=>{addPosition({currency:baseCurrencyEl.value});updateNoValWarn();});
+$('addSavingsBtn').addEventListener('click',()=>addSavingsPlan({currency:baseCurrencyEl.value}));
+$('saveBtn').addEventListener('click',()=>{saveState();setStatus('Gespeichert',false);});
+$('refreshBtn').addEventListener('click',()=>loadLiveData().catch(e=>{setStatus('Fehler',false);console.error(e);}));
+$('analyzeBtn').addEventListener('click',()=>runICAnalysis().catch(e=>{setStatus('Fehler',false);console.error(e);}));
+baseCurrencyEl.addEventListener('change',()=>{refreshFx();loadLiveData().catch(()=>{});});
+
+document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))searchDropdown.hidden=true;});
+
+for(const f of [openaiKeyEl,finnhubKeyEl,eodhdKeyEl]) f.addEventListener('input',saveApiKeys);
+
+$('clearKeysBtn').addEventListener('click',()=>{
+  openaiKeyEl.value='';finnhubKeyEl.value='';eodhdKeyEl.value='';
+  sessionStorage.removeItem(API_KEYS_STORE);
+  updateKeyBadges();
+  setStatus('Schlüssel gelöscht',false);
+});
+
+document.querySelectorAll('[data-provider]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const provider=btn.dataset.provider;
+  const result=$('apiTestResult');
+  result.style.display='block';
+  result.textContent=`Testing ${provider.toUpperCase()}…`;
+  try{
+    const {ok,data}=await requestJson('/api/keys/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider})});
+    result.textContent=data.message||'Test abgeschlossen.';
+    result.style.color=ok&&data.ok?'var(--green)':'var(--red)';
+    setKeyBadge(provider, ok&&data.ok?'ok':'fail');
+  }catch(e){result.textContent=e.message;result.style.color='var(--red)';setKeyBadge(provider,'fail');}
+}));
+
+$('calcProjBtn').addEventListener('click',runProjection);
+$('projScenario').addEventListener('change',runProjection);
+
+$('setTargetBtn').addEventListener('click',()=>{
+  const pos=readPositions();
+  if(!pos.length){alert('Add positions first.');return;}
+  const eq=1/pos.length;
+  pos.forEach(p=>{ if(p.symbol) targetAllocation[p.symbol]=eq; });
+  if(lastPortfolioResult) renderRebalancing(lastPortfolioResult.portfolioAnalysis);
+  setStatus('Ziele gesetzt (Gleichgewichtung)',false);
+});
+$('calcRebBtn').addEventListener('click',()=>{
+  if(lastPortfolioResult) renderRebalancing(lastPortfolioResult.portfolioAnalysis);
+});
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+loadApiKeys();
+updateKeyBadges();
+setMode('existing');
+if(!loadState()){
+  // blank start
+}
+refreshFx();
+runProjection();
+// Initial data load (soft — no crash if offline)
+setTimeout(()=>{
+  if(readPositions().length>0) loadLiveData().catch(()=>{});
+},500);
+</script>
+</body>
+</html>
